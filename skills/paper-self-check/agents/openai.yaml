@@ -1,0 +1,4 @@
+interface:
+  display_name: "投稿前论文自查"
+  short_description: "根据论文、图表和实验记录选择核查方法，定位差异并说明如何复核"
+  default_prompt: "请用 $paper-self-check 核对这篇论文与附表，给出具体位置、复算依据和还缺的材料。"

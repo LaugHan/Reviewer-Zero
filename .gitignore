@@ -1,0 +1,21 @@
+# Local working files
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/output/
+/outputs/
+/work/
+/plots/
+
+# Local manuscripts, data and downloaded case materials
+/private/
+/paper.pdf
+/results.csv
+/agent-v1.pdf
+/experiment_results_bundle.zip

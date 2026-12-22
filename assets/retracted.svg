@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="20" viewBox="0 0 82 20" fill="#cf222e">
+  <style>@media (prefers-color-scheme: dark) { svg { fill: #ff7b72; } }</style>
+  <text x="1" y="15.5" font-family="system-ui, sans-serif" font-size="16" font-weight="600">目前已撤稿</text>
+  <path d="M1 19h80v1H1z"/>
+</svg>
