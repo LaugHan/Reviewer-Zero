@@ -132,6 +132,242 @@ def generate_prng_series(family: str, seed: int, length: int) -> list[float]:
     raise ValueError(f"unknown PRNG family: {family}")
 
 
+def extract_pdf_vector_bundles(pdf_path: Path, page_num: int | None = None, min_points: int = 20) -> list[dict]:
+    """Extract equal-length vector curve bundles from one or all PDF pages."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        raise ValueError("PDF vector extraction requires pypdf (pip install pypdf)") from None
+
+    reader = PdfReader(str(pdf_path))
+    if page_num is not None:
+        if page_num < 1 or page_num > len(reader.pages):
+            raise ValueError(f"page {page_num} out of range (1..{len(reader.pages)})")
+        page_indices = [page_num - 1]
+    else:
+        page_indices = list(range(len(reader.pages)))
+
+    coord_re = re.compile(rb"([+-]?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)\s+([ml])\b")
+    bundles: list[dict] = []
+    for pidx in page_indices:
+        page = reader.pages[pidx]
+        streams: list[tuple[str, bytes]] = []
+        contents = page.get_contents()
+        if contents is not None:
+            try:
+                streams.append(("page", contents.get_data()))
+            except Exception:
+                pass
+        resources = page.get("/Resources") or {}
+        xobjs = resources.get("/XObject") or {}
+        for name, ref in xobjs.items():
+            try:
+                obj = ref.get_object()
+                if obj.get("/Subtype") == "/Form":
+                    streams.append((str(name), obj.get_data()))
+            except Exception:
+                continue
+
+        for stream_name, data in streams:
+            raw_paths: list[list[float]] = []
+            current: list[float] = []
+            for line in data.splitlines():
+                m = coord_re.search(line)
+                if not m:
+                    continue
+                y_val = float(m.group(2))
+                op = m.group(3)
+                if op == b"m":
+                    if len(current) >= min_points:
+                        raw_paths.append(current)
+                    current = [y_val]
+                else:
+                    current.append(y_val)
+            if len(current) >= min_points:
+                raw_paths.append(current)
+
+            by_len: dict[int, list[list[float]]] = {}
+            for p in raw_paths:
+                # Skip flat constant lines (axes, gridlines, zero lines)
+                if max(p) - min(p) <= 1e-6:
+                    continue
+                by_len.setdefault(len(p), []).append(p)
+            for length, paths in sorted(by_len.items()):
+                bundles.append({
+                    "page": pidx + 1,
+                    "stream": stream_name,
+                    "length": length,
+                    "curves": paths,
+                })
+    return bundles
+
+
+def cmd_prng_pdf(args) -> dict:
+    """Generic multi-page PDF vector-plot PRNG fingerprinting (no paper-specific formulas)."""
+    if np is None:
+        raise ValueError("prng-pdf requires numpy (pip install numpy)")
+    bundles = extract_pdf_vector_bundles(args.file, page_num=args.page, min_points=args.min_points)
+    seeds = parse_seed_spec(args.seeds) if args.seeds else list(range(0, 51)) + [123, 1234, 2024, 2025, 2026, 2027]
+    families = ["np_default_rng_normal", "np_random_state_normal", "python_random_gauss"]
+
+    findings = []
+    bundles_checked = 0
+
+    for bundle in bundles:
+        curves = np.asarray(bundle["curves"], dtype=float)
+        n_curves, length = curves.shape
+        if n_curves < 1 or length < args.min_points:
+            continue
+        bundles_checked += 1
+
+        # Build normalized candidate signal rows:
+        # 1) 2nd differences of each curve (eliminates linear/smooth trends)
+        diff2 = np.diff(curves, n=2, axis=1)
+        # 2) If bundle has multiple curves, also compute differences against candidate reference curves
+        #    (e.g., bold vs. fine curves; skip step 0 in case of shared origin)
+        offset_rows = []
+        offset_pairs = []
+        if 2 <= n_curves <= 40:
+            # Test each curve against other curves that share a very close starting y or sit in the same group
+            # Sample up to 64 pairs prioritizing last-N curves as references (common matplotlib draw order) and first-N
+            ref_indices = list(range(max(0, n_curves - 8), n_curves)) + list(range(min(6, n_curves)))
+            seen_refs = []
+            for ri in ref_indices:
+                if ri not in seen_refs:
+                    seen_refs.append(ri)
+            for ci in range(n_curves):
+                for ri in seen_refs:
+                    if ci == ri:
+                        continue
+                    d = curves[ci, 1:] - curves[ri, 1:]
+                    if np.std(d) > 1e-6:
+                        offset_rows.append(d)
+                        offset_pairs.append((ci, ri))
+                    if len(offset_rows) >= 500:
+                        break
+                if len(offset_rows) >= 500:
+                    break
+
+        # Helper to z-normalize rows safely
+        def norm_rows(mat: np.ndarray) -> np.ndarray:
+            mu = mat.mean(axis=1, keepdims=True)
+            sd = mat.std(axis=1, keepdims=True)
+            sd = np.where(sd < 1e-12, 1.0, sd)
+            return (mat - mu) / sd
+
+        diff2_norm = norm_rows(diff2)
+        off_mat = np.asarray(offset_rows, dtype=float) if offset_rows else None
+        off_norm = norm_rows(off_mat) if off_mat is not None else None
+
+        n_chunks = max(n_curves, 8)
+        best_hit = None
+        corr_thresh = args.threshold if length >= 30 else max(args.threshold, 0.95)
+
+        for family in families:
+            for seed in seeds:
+                total_draws = n_chunks * length
+                if family == "np_default_rng_normal":
+                    stream = np.random.default_rng(seed).standard_normal((n_chunks, length))
+                elif family == "np_random_state_normal":
+                    stream = np.random.RandomState(seed).randn(n_chunks, length)
+                else:
+                    prng = random.Random(seed)
+                    stream = np.array([prng.gauss(0.0, 1.0) for _ in range(total_draws)], dtype=float).reshape(n_chunks, length)
+
+                # Check A: offset curves vs. raw stream slices [:, 1:] (detects noise even under smooth positive damping)
+                if off_norm is not None:
+                    s_off = stream[:, 1:]
+                    s_off_norm = norm_rows(s_off)
+                    corr_mat = np.abs((off_norm @ s_off_norm.T) / s_off.shape[1])
+                    max_idx = np.unravel_index(int(np.argmax(corr_mat)), corr_mat.shape)
+                    max_r = float(corr_mat[max_idx])
+                    if max_r >= corr_thresh:
+                        # Count how many distinct curves in this bundle match distinct chunks of the SAME seed
+                        ci_best, chunk_best = max_idx
+                        sign_agree = float(np.mean(np.sign(off_mat[ci_best]) == np.sign(s_off[chunk_best])))
+                        sign_agree = max(sign_agree, 1.0 - sign_agree)
+                        matched_curves = set()
+                        for row_i in range(corr_mat.shape[0]):
+                            if float(np.max(corr_mat[row_i])) >= corr_thresh:
+                                matched_curves.add(offset_pairs[row_i][0])
+                        # Control seed comparison
+                        ctrl_seed = seed + 1
+                        if family == "np_default_rng_normal":
+                            c_stream = np.random.default_rng(ctrl_seed).standard_normal((n_chunks, length))[:, 1:]
+                        elif family == "np_random_state_normal":
+                            c_stream = np.random.RandomState(ctrl_seed).randn(n_chunks, length)[:, 1:]
+                        else:
+                            cprng = random.Random(ctrl_seed)
+                            c_stream = np.array([cprng.gauss(0.0, 1.0) for _ in range(total_draws)], dtype=float).reshape(n_chunks, length)[:, 1:]
+                        c_norm = norm_rows(c_stream)
+                        c_max_r = float(np.max(np.abs((off_norm[ci_best : ci_best + 1] @ c_norm.T) / s_off.shape[1])))
+                        if best_hit is None or max_r > best_hit["max_abs_r"]:
+                            best_hit = {
+                                "page": bundle["page"],
+                                "stream": bundle["stream"],
+                                "signal": "curve_offset",
+                                "curves_in_bundle": n_curves,
+                                "points_per_curve": length,
+                                "matched_curves_count": len(matched_curves),
+                                "family": family,
+                                "seed": seed,
+                                "max_abs_r": round(max_r, 6),
+                                "sign_agreement": round(sign_agree, 4),
+                                "control_seed": ctrl_seed,
+                                "control_max_abs_r": round(c_max_r, 6),
+                            }
+
+                # Check B: 2nd differences of raw curves vs. 2nd differences of stream chunks
+                s_d2 = np.diff(stream, n=2, axis=1)
+                s_d2_norm = norm_rows(s_d2)
+                d2_corr = np.abs((diff2_norm @ s_d2_norm.T) / s_d2.shape[1])
+                d2_idx = np.unravel_index(int(np.argmax(d2_corr)), d2_corr.shape)
+                d2_max_r = float(d2_corr[d2_idx])
+                if d2_max_r >= corr_thresh:
+                    ctrl_seed = seed + 1
+                    if family == "np_default_rng_normal":
+                        c_d2 = np.diff(np.random.default_rng(ctrl_seed).standard_normal((n_chunks, length)), n=2, axis=1)
+                    elif family == "np_random_state_normal":
+                        c_d2 = np.diff(np.random.RandomState(ctrl_seed).randn(n_chunks, length), n=2, axis=1)
+                    else:
+                        cprng = random.Random(ctrl_seed)
+                        c_d2 = np.diff(np.array([cprng.gauss(0.0, 1.0) for _ in range(total_draws)], dtype=float).reshape(n_chunks, length), n=2, axis=1)
+                    c_d2_r = float(np.max(np.abs((diff2_norm[d2_idx[0] : d2_idx[0] + 1] @ norm_rows(c_d2).T) / s_d2.shape[1])))
+                    if best_hit is None or d2_max_r > best_hit["max_abs_r"]:
+                        best_hit = {
+                            "page": bundle["page"],
+                            "stream": bundle["stream"],
+                            "signal": "second_diff",
+                            "curves_in_bundle": n_curves,
+                            "points_per_curve": length,
+                            "matched_curves_count": int(np.sum(np.max(d2_corr, axis=1) >= corr_thresh)),
+                            "family": family,
+                            "seed": seed,
+                            "max_abs_r": round(d2_max_r, 6),
+                            "control_seed": ctrl_seed,
+                            "control_max_abs_r": round(c_d2_r, 6),
+                        }
+
+        if best_hit is not None:
+            findings.append(best_hit)
+
+    return {
+        "institution": "ETH Zurich SRI Lab",
+        "check": "prng-pdf",
+        "file": args.file.name,
+        "bundles_checked": bundles_checked,
+        "families_tested": families,
+        "seeds_tested": len(seeds),
+        "flagged": len(findings),
+        "findings": findings,
+        "benign_explanations": [
+            "Conceptual illustrations, synthetic simulations, or scatter jitter legitimately use PRNGs.",
+            "Confirm whether the figure caption describes empirical experimental runs and inspect raw logs and plotting scripts.",
+        ],
+        "next_step": "Trace the flagged figure's curves back to raw training logs and plotting scripts; regenerate the figure from logs if placeholder curves were used.",
+    }
+
+
 def extract_pdf_vector_series(pdf_path: Path, page_num: int, min_points: int = 15) -> list[tuple[str, list[float]]]:
     try:
         from pypdf import PdfReader
@@ -449,6 +685,13 @@ def format_text(res: dict) -> str:
                 f"  - series={f['series']} ({f['mode']}, n={f['points']}): matched {f['family']}(seed={f['seed']}) "
                 f"|r|={f['abs_r']}, mae={f['mae']} (control seed={f['control_seed']}: |r|={f['control_abs_r']})"
             )
+        elif res["check"] == "prng-pdf":
+            extra = f", sign_match={f['sign_agreement']}" if "sign_agreement" in f else ""
+            lines.append(
+                f"  - page {f['page']} {f['stream']} ({f['curves_in_bundle']} curves x {f['points_per_curve']} pts, "
+                f"{f['signal']}): {f['matched_curves_count']} curve(s) matched {f['family']}(seed={f['seed']}) "
+                f"max|r|={f['max_abs_r']}{extra} (control seed={f['control_seed']}: max|r|={f['control_max_abs_r']})"
+            )
         elif res["check"] == "table-mean":
             note = " [OUTSIDE MIN-MAX]" if f["outside_run_range"] else ""
             lines.append(
@@ -493,6 +736,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--threshold", type=float, default=0.999, help="Minimum |r| to flag (default 0.999)")
     p.add_argument("--min-points", type=int, default=15, help="Minimum series length (default 15)")
     p.set_defaults(func=cmd_prng_scan)
+
+    p = sub.add_parser("prng-pdf", help="Scan all (or one) PDF pages for PRNG-generated vector curve bundles")
+    p.add_argument("file", type=Path)
+    p.add_argument("--page", type=int, default=None, help="Optional 1-based page number (default: scan all pages)")
+    p.add_argument("--seeds", default="", help="Comma-separated seeds or ranges (default 0-50,123,1234,2024-2027)")
+    p.add_argument("--threshold", type=float, default=0.85, help="Minimum |r| for n>=30 (default 0.85)")
+    p.add_argument("--min-points", type=int, default=20, help="Minimum points per vector curve (default 20)")
+    p.set_defaults(func=cmd_prng_pdf)
 
     p = sub.add_parser("table-mean", help="Recompute equal-weight averages and check min-max bounds")
     p.add_argument("file", type=Path)

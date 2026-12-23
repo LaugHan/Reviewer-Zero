@@ -35,10 +35,18 @@ def run_checker(skill: str, subargs: list[str]) -> dict:
 
 def discover_files(target: Path) -> dict[str, list[Path]]:
     inv: dict[str, list[Path]] = {"pdf": [], "text": [], "bib": [], "csv": [], "xlsx": [], "images": []}
-    candidates = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+    if target.is_file():
+        candidates = [target]
+    else:
+        candidates = []
+        for p in sorted(target.rglob("*")):
+            if not p.is_file():
+                continue
+            rel_parts = p.relative_to(target).parts
+            if any(part.startswith(".") for part in rel_parts):
+                continue
+            candidates.append(p)
     for p in candidates:
-        if any(part.startswith(".") for part in p.parts):
-            continue
         ext = p.suffix.lower()
         if ext == ".pdf":
             inv["pdf"].append(p)
@@ -99,7 +107,28 @@ def scan_target(target: Path, online: bool = False) -> dict:
 
     doc_files = inv["pdf"] + inv["text"]
 
-    # 1. ETH Zurich SRI Lab (CSV PRNG & curve-scale checks)
+    # 1. ETH Zurich SRI Lab (PDF vector PRNG scan + CSV PRNG & curve-scale checks)
+    if inv["pdf"]:
+        pdf_prng_flags = 0
+        pdf_bundles = 0
+        pdf_errors = []
+        for pf in inv["pdf"]:
+            res = run_checker("eth-sri", ["prng-pdf", str(pf)])
+            if "error" in res:
+                pdf_errors.append(f"{pf.name}: {res['error']}")
+            else:
+                pdf_bundles += res.get("bundles_checked", 0)
+                pdf_prng_flags += res.get("flagged", 0)
+                if res.get("flagged", 0) > 0:
+                    details.append(res)
+        note = f"scanned {len(inv['pdf'])} PDF(s), {pdf_bundles} vector curve bundle(s)"
+        if pdf_errors:
+            note += f" (errors: {'; '.join(pdf_errors)})"
+        record("ETH Zurich SRI Lab", "eth-sri", "prng-pdf",
+               "flagged" if pdf_prng_flags else "checked", pdf_prng_flags, note)
+    else:
+        record("ETH Zurich SRI Lab", "eth-sri", "prng-pdf", "skipped", 0, "no PDF files found")
+
     if inv["csv"]:
         sri_prng_flags = 0
         sri_scale_flags = 0
@@ -120,7 +149,7 @@ def scan_target(target: Path, online: bool = False) -> dict:
                sri_scale_flags, f"scanned {len(inv['csv'])} CSV file(s)")
     else:
         record("ETH Zurich SRI Lab", "eth-sri", "prng-scan / curve-scale", "skipped", 0,
-               "no CSV curve tables found (for PDF vector plots, run eth-sri prng-scan --pdf --page N)")
+               "no CSV curve tables found")
 
     # 2. Data Colada (XLSX audit + adjacent CSV column constant-offset scan)
     if inv["xlsx"]:

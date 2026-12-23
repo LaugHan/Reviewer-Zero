@@ -358,6 +358,14 @@ class InstitutionalChecks(unittest.TestCase):
         ):
             self.assertIn(heading, md_out)
 
+        # Hidden parent directory must not cause scan.py to skip target files
+        hidden_parent = self.folder / ".hidden_parent" / "paper_dir"
+        hidden_parent.mkdir(parents=True)
+        (hidden_parent / "draft.txt").write_text("We use counterfeit consciousness.\n", encoding="utf-8")
+        res_h = json.loads(run_script(scan_script, "--json", hidden_parent / "draft.txt", cwd=self.folder))
+        self.assertEqual(res_h["inventory"]["text"], 1)
+        self.assertGreaterEqual(res_h["total_flagged"], 1)
+
         # Backward-compatible convenience CLI wrapper
         wrapper = SKILLS / "paper-self-check" / "scripts" / "check.py"
         out = run_script(wrapper, "--json", "offset", MASTER_EXAMPLE, "A", "B", cwd=self.folder)

@@ -11,7 +11,8 @@ Reproduce the core numerical checks documented by ETH Zurich's Secure, Reliable,
 
 | Check | Mode | What It Tests | Inputs | Command |
 |---|---|---|---|---|
-| `prng-scan` | Auto Script | Tests curve values, curve offsets, or 2nd-order differences against common PRNG families (`np.random.default_rng`, `np.random.RandomState`, `random.Random`) and common seeds | CSV or vector PDF | `python3 scripts/check.py prng-scan data.csv --col y` |
+| `prng-pdf` | Auto Script | Scans all (or one) PDF pages for equal-length vector curve bundles and tests curve offsets and 2nd differences against multi-PRNG streams (`np.random.default_rng`, `RandomState`, `random.Random`) + control seeds | Vector PDF | `python3 scripts/check.py prng-pdf paper.pdf` |
+| `prng-scan` | Auto Script | Tests CSV curves, curve offsets, or 2nd-order differences against common PRNG families and common seeds | CSV or vector PDF | `python3 scripts/check.py prng-scan data.csv --col y` |
 | `table-mean` | Auto Script | Recomputes equal-weight averages from run columns and flags means outside `[min, max]` | CSV | `python3 scripts/check.py table-mean table.csv avg r1 r2 r3 --tolerance 0.005` |
 | `curve-scale` | Auto Script | Checks whether two curves are near-exact affine rescalings ($y_2 \approx a y_1 + b$) of each other | CSV | `python3 scripts/check.py curve-scale curves.csv` |
 | `baseline-diff` | Auto Script | Aligns reported baseline scores against original source tables by key | 2 CSVs | `python3 scripts/check.py baseline-diff original.csv reported.csv task score` |
