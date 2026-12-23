@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: ["main", "work/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install optional test dependencies
+        run: python3 -m pip install --upgrade pip numpy scipy pypdf "Pillow>=9.1"
+
+      - name: Run unit and catalogue tests
+        run: python3 -m unittest discover -s tests -v
