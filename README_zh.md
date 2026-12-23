@@ -24,7 +24,7 @@
 
 然而，对于研究者而言，这波风潮实际上也提供了一个重新审视自身研究的机会。
 
-每个人都要为自己的研究负责。**我们可以用同行核查论文的方法，检查自己写过的每一篇论文。**
+每个人都要为自己的研究负责。**在别人检查你的论文之前，你必须自己检查。**
 
 Reviewer-Zero 收集了苏黎世联邦理工（ETH Zurich）SRI 实验室等知名机构与常用检测工具（Data Colada、`scrutiny` / GRIM、statcheck、Elisabeth Bik / ORI、BMJ INSPECT-SR、PPS / Crossref）的公开核查方法，提炼出可复用的论文核查流程，封装在 [Skill 套装与离线脚本](METHODS.md) 中，供大家自由使用，也欢迎社区共同完善。
 
