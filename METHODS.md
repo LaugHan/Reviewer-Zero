@@ -1,71 +1,91 @@
-# 投稿前自查 · 34 种方法
+# Forensic Self-Check Methods · Organized by Institution
 
-**从一张图、一张表或一项关键结论开始。** 每种方法均列出所需材料、核查步骤、记录要点、复核条件及公开依据。可独立使用，也可借助[论文自查 Skill](skills/paper-self-check/SKILL.md) 复核。
+Reviewer-Zero packages **publicly documented forensic checks from established research-integrity groups and open-science tools** into minimal, standalone, reusable **Skills**.
 
-| 核查对象 | 方法数 | 代表性问题 |
-|---|---:|---|
-| [数据与统计](skills/paper-self-check/references/data.md) | 15 | [两列观测值为何连续 35 行相差 0.30 个百分点？](skills/paper-self-check/references/data.md#m05) · [同一随机序列能否重建多条训练曲线？](skills/paper-self-check/references/data.md#m06) |
-| [实验图像](skills/paper-self-check/references/images.md) | 5 | [不同实验组的图像是否存在重叠区域？](skills/paper-self-check/references/images.md#m16) · [底图与信号是否来自同一次采集？](skills/paper-self-check/references/images.md#m20) |
-| [研究设计](skills/paper-self-check/references/design.md) | 8 | [测试数据是否参与训练或模型选择？](skills/paper-self-check/references/design.md#m27) · [各对照方法的实验条件是否可比？](skills/paper-self-check/references/design.md#m28) |
-| [正文与引文](skills/paper-self-check/references/writing.md) | 6 | [所引论文是否有后续更正？](skills/paper-self-check/references/writing.md#m30) · [现有证据能否支持摘要中的结论？](skills/paper-self-check/references/writing.md#m31) |
+Each skill pack under `skills/<institution>/` reproduces that group's published workflow so authors can run the same checks on their own manuscripts, see what would be flagged, inspect benign explanations, and correct or clarify issues proactively.
 
-方法按核查原理归类。例如，整图复用、局部复用、旋转后复用及跨论文复用均归入方法 16。34 种方法中，5 种提供本地脚本，用于复算常见情形。适用条件、实验分组及差异成因仍需人工核实。
+---
 
-## 使用论文自查 Skill
+## Institutional Skill Packs
 
-下载或克隆本仓库，在支持读取本地文件的编程助手中打开项目，将以下示例中的文件名替换为实际路径。此方式无需安装 Skill。
+| Skill Pack | Institution / Published Protocol | Disciplines | Automated Checks | Execution Mode | Primary Sources |
+|---|---|---|---|---|---|
+| [`eth-sri`](skills/eth-sri/SKILL.md) | **ETH Zurich SRI Lab** (ICLR 2027 report) | ML / CS / General | `prng-scan` (multi-PRNG curve/offset/2nd-diff), `table-mean`, `curve-scale`, `baseline-diff` | Auto Script + Agent | [sources](skills/eth-sri/sources.md) |
+| [`data-colada`](skills/data-colada/SKILL.md) | **Data Colada** (Simonsohn, Nelson, Simmons) & spreadsheet forensics | All (CSV / XLSX) | `xlsx-audit` (formula breaks, `calcChain`, type coercion), `offset-runs`, `terminal-digits`, `value-clustering` | Auto Script | [sources](skills/data-colada/sources.md) |
+| [`scrutiny-grim`](skills/scrutiny-grim/SKILL.md) | **Brown & Heathers / Allard / Jung** (`scrutiny`) | Psych / Social / Clinical / ML | `grim`, `grim-csv`, `grimmer`, `debit` (exact rational arithmetic) | Auto Script | [sources](skills/scrutiny-grim/sources.md) |
+| [`statcheck`](skills/statcheck/SKILL.md) | **Nuijten & Epskamp** (`statcheck`) | Psych / Biomed / Social | `scan` (APA `t`, `F`, `r`, `z`, `χ²` *p*-value recomputation & decision errors) | Auto Script | [sources](skills/statcheck/sources.md) |
+| [`bik-ori`](skills/bik-ori/SKILL.md) | **Elisabeth Bik / ORI / EMBO / QUAREP-LiMi** | Biomed / Natural Sciences | `exact-dups` (8 orientations), `near-dups` (dHash screening), `contrast-enhance` | Auto Script + Manual | [sources](skills/bik-ori/sources.md) |
+| [`inspect-sr`](skills/inspect-sr/SKILL.md) | **BMJ / Cochrane INSPECT-SR** & IPD Integrity Tool | Clinical / Empirical / ML | `flow-check`, `constraint-check`, `runs-test` + governance/leakage checklist | Auto Script + Manual | [sources](skills/inspect-sr/sources.md) |
+| [`pps-crossref`](skills/pps-crossref/SKILL.md) | **Problematic Paper Screener (PPS)** & Crossref / Retraction Watch | All | `tortured-phrases`, `ref-audit`, `doi-check` (`--online` opt-in) | Auto Script + Agent | [sources](skills/pps-crossref/sources.md) |
 
-> 请依据 `skills/paper-self-check/SKILL.md` 核查 `paper.pdf` 和 `results.csv`。先复算表 2 中的均值，再评估数据能否支持摘要中“优于所有基线”的结论。逐项列出原文位置、复算结果及需要补充的材料。保留原始文件不变。
+> **Master Orchestrator**: Use [`skills/paper-self-check`](skills/paper-self-check/SKILL.md) to run all applicable offline institutional checks across a manuscript directory in one command and generate a unified coverage report.
 
-也可以将完整的 [paper-self-check 目录](skills/paper-self-check)复制到助手的 Skill 目录，启用后通过 `$paper-self-check` 调用。仅提供 PDF 时，可检查文内一致性及指标定义。若复核需要训练日志或原始图像，应明确列出缺失材料。
+---
 
-本地脚本不联网。若使用云端助手，请先确认稿件和数据允许交给该服务处理。分享输出前，请检查文件名、列名和数值是否含有敏感信息。
+## Cross-Index by Artifact Type
 
-## 本地复算示例
+Because different institutions sometimes audit overlapping artifacts, use this cross-index to find every relevant skill for a specific file type:
 
-在仓库根目录使用 Python 3.9 或更高版本运行以下命令。输入为[合成数据](skills/paper-self-check/assets/example.csv)，无需提供未发表的稿件。
+| What You Have | Relevant Institutional Skills |
+|---|---|
+| **Training curves / vector PDF plots** | `eth-sri` (`prng-scan`, `curve-scale`) |
+| **Result tables (`.csv` / `.xlsx`)** | `eth-sri` (`table-mean`, `baseline-diff`), `data-colada` (`xlsx-audit`, `offset-runs`, `terminal-digits`, `value-clustering`), `scrutiny-grim` (`grim`, `grimmer`, `debit`) |
+| **Experimental images / gels / microscopy** | `bik-ori` (`exact-dups`, `near-dups`, `contrast-enhance`) |
+| **Participant / trial records & design** | `inspect-sr` (`flow-check`, `constraint-check`, `runs-test`, governance & ML leakage checklist) |
+| **Manuscript text, LaTeX, PDF, BibTeX** | `statcheck` (`scan`), `pps-crossref` (`tortured-phrases`, `ref-audit`, `doi-check --online`) |
+
+---
+
+## Quick Start
+
+All scripts are **read-only**, **offline by default**, and require **Python 3.9+** (standard library only for `data-colada`, `scrutiny-grim`, `statcheck`, `inspect-sr`, and `pps-crossref`; optional `numpy`, `pypdf`, and `Pillow>=9.1` enable PDF/NumPy-PRNG/image checks).
+
+### 1. Run the Unified Offline Scanner
 
 ```bash
-python3 skills/paper-self-check/scripts/check.py offset skills/paper-self-check/assets/example.csv A B
-python3 skills/paper-self-check/scripts/check.py mean skills/paper-self-check/assets/example.csv avg run1 run2 run3
+python3 skills/paper-self-check/scripts/scan.py path/to/your_paper_dir
 ```
 
-`offset` 检出第 2–5 行的 `A − B` 均为 0.30，应核查是否对整列应用了相同的校正值。`mean` 检出第 4 行的三次运行结果为 7、8、9，等权均值为 8，报告值为 7，应核查均值定义与公式引用。更正后重新导出数据并核对正文与附表。
+The scanner inventories your files, runs every applicable offline institutional checker, and prints an **Institutional Method Coverage** table showing which checks ran, which flagged items, and which were skipped due to missing raw materials.
 
-<details>
-<summary>查看 5 个本地检查命令</summary>
-
-命令以 Skill 目录为起点。CSV 使用 UTF-8 和逗号分隔，第一行是唯一表头，行号从表头算起。数值直接写数字，百分数统一量纲。导出多行表头的工作簿时，留好工作表、原始行号和精度。
+### 2. Run Individual Institutional Skills Directly
 
 ```bash
-cd skills/paper-self-check
+# ETH Zurich SRI Lab · multi-PRNG scan on synthetic curves
+python3 skills/eth-sri/scripts/check.py prng-scan skills/eth-sri/assets/example_curves.csv --col fine_seed7 --ref-col bold --mode offset
 
-# 01 按唯一编号 id 对齐，比较 score 的变化
-python3 scripts/check.py compare old.csv new.csv id score
+# Data Colada · constant-offset run scan
+python3 skills/data-colada/scripts/check.py offset-runs skills/paper-self-check/assets/example.csv A B
 
-# 05 查 A 减 B 完全相同的连续段，空值中断
-python3 scripts/check.py offset table.csv A B --min-run 3
+# scrutiny · exact GRIM / GRIMMER / DEBIT granularity tests
+python3 skills/scrutiny-grim/scripts/check.py grim 3 2.50
+python3 skills/scrutiny-grim/scripts/check.py grimmer 10 3.40 1.26
 
-# 11 重算等权均值，报告值保留两位小数时可设绝对容差 0.005
-python3 scripts/check.py mean table.csv avg run1 run2 run3 --tolerance 0.005
+# statcheck · APA statistical reporting recomputation
+python3 skills/statcheck/scripts/check.py scan manuscript.pdf
 
-# 12 每人一个整数分，核对 3 人的均值能否为 2.50
-python3 scripts/check.py grim 3 2.50
+# Bik / ORI · 8-orientation exact & perceptual duplicate screening
+python3 skills/bik-ori/scripts/check.py exact-dups figures/
 
-# 16 两张单面板展示图，比较旋转或翻转后的整图像素
-python3 scripts/check.py image panel-a.png panel-b.png
+# PPS & Crossref · tortured phrases (offline) and DOI/retraction status (explicit --online opt-in)
+python3 skills/pps-crossref/scripts/check.py tortured-phrases manuscript.pdf
+python3 skills/pps-crossref/scripts/check.py doi-check refs.bib --online
 ```
 
-前四项只用 Python 标准库。图像检查还需 `python3 -m pip install "Pillow>=9.1"`，仅用于单帧 8 位展示图，不能排除局部复用、缩放和重新压缩。脚本只读文件，结果写到终端。执行成功仅表示完成了限定的计算。
+Add `--json` to any command for structured machine-readable output.
 
-</details>
+### 3. Use Inside a Coding Agent (Claude Code, Codex, Antigravity, etc.)
 
-## 复核记录示例
+Copy `skills/paper-self-check/` together with any needed `skills/<institution>/` folder into your agent's skill directory (or open this repository directly), and prompt:
 
-| 位置与方法 | 观察或复算 | 可能的解释 | 下一步 |
-|---|---|---|---|
-| 示例 CSV 第 4 行 · 11 | 报告 7，等权均值 8 | 可能汇报了单次结果 | 查运行记录和公式，确认表头，复算后同步正文 |
+> Run `$paper-self-check` on `./my-paper/`. Report which institutional methods ran or were skipped, list every flagged discrepancy with benign explanations, and leave all original files untouched.
 
-分享新方法时，请说明所需材料、核查步骤、记录要点及复核条件，并附可查证的来源。现有方法的变体可直接补充示例。保留作者回应和后续更正，避免披露非公开数据或推断个人动机。
+---
 
-[返回项目介绍](README.md) · [分享方法或更正](https://github.com/PeerPatch/Reviewer-Zero/issues/new)
+## Transparency & Neutrality Guarantee
+
+- **Explicit reproduction scope**: Every `sources.md` states which checks are exact implementations of published algorithms/code and which are clean-room approximations from public reports.
+- **No fraud scores or intent claims**: Tools report observable mathematical, structural, or visual discrepancies alongside common benign explanations.
+- **Privacy by default**: No script transmits unpublished text or raw data; `--online` queries send only extracted public DOI strings to Crossref.
+
+[Back to README (中文)](README.md) · [How to Contribute](CONTRIBUTING.md)

@@ -1,0 +1,65 @@
+name: Submit a Verified Case or Error Example
+description: Share a publicly documented error/case caught by a reproducible forensic method, or an anonymized synthetic example for testing.
+title: "[Case] "
+labels: ["case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reviewer-Zero documents verifiable technical checks strictly neutrally—never to target individuals or infer intent.
+        For unpublished or private errors, submit an anonymized synthetic example instead of identifiable paper details.
+
+  - type: dropdown
+    id: case_type
+    attributes:
+      label: Submission Type
+      options:
+        - Public case (published paper / preprint / retraction / correction notice)
+        - Anonymized synthetic test fixture (for private or unpublished errors)
+    validations:
+      required: true
+
+  - type: input
+    id: skill_pack
+    attributes:
+      label: Linked Institutional Skill Pack
+      description: Which skill pack under `skills/` detects this issue (e.g., `eth-sri`, `data-colada`, `scrutiny-grim`, `statcheck`, `bik-ori`, `inspect-sr`, `pps-crossref`)?
+      placeholder: "e.g., eth-sri"
+    validations:
+      required: true
+
+  - type: input
+    id: public_links
+    attributes:
+      label: Public Paper / Notice / Source Links
+      description: Exact paper version (arXiv/DOI/OpenReview), figure/table number, and original public finding link (leave 'N/A - synthetic' for anonymized fixtures).
+      placeholder: "https://..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproducible Verification Steps & Observed Values
+      description: Exact commands, inputs, and verifiable numerical/visual observations.
+    validations:
+      required: true
+
+  - type: textarea
+    id: author_response
+    attributes:
+      label: Author Response & Publication Status (As-Of Date)
+      description: Include links to any author response, correction draft, erratum, withdrawal, or retraction notice, plus the date checked.
+      placeholder: "As of YYYY-MM-DD: ..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: neutrality
+    attributes:
+      label: Mandatory Neutrality & Privacy Confirmation
+      options:
+        - label: This report states only verifiable observations and does not speculate on author intent or assign blame.
+          required: true
+        - label: No unpublished manuscript text, private correspondence, or personally identifiable participant data is included.
+          required: true

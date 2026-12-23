@@ -1,0 +1,80 @@
+name: Submit an Institutional Method / Skill
+description: Propose a publicly documented forensic method from a research-integrity group, lab, or open-science tool to distill into a reusable Reviewer-Zero Skill.
+title: "[Method] "
+labels: ["method"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose adding a new institutional Skill pack or extending an existing one in `METHODS.md`.
+        All methods must be grounded in publicly documented sources and include common benign explanations.
+
+  - type: input
+    id: institution
+    attributes:
+      label: Institution / Published Protocol Name
+      description: Which lab, research-integrity group, journal guideline, or open-science tool documented this method?
+      placeholder: "e.g., ETH Zurich SRI Lab / Data Colada / BMJ INSPECT-SR"
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: Primary Public Source URL(s)
+      description: Link to the original paper, lab blog post, guideline, or open-source repository.
+      placeholder: "https://..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: artifact_type
+    attributes:
+      label: Target Artifact Type
+      options:
+        - Plots & training curves (PDF vectors / CSV)
+        - Tables & spreadsheets (CSV / XLSX)
+        - Experimental images / microscopy / blots
+        - Study design & participant records
+        - Text, statistics, & citations (PDF / LaTeX / BibTeX)
+        - Multiple artifact types
+    validations:
+      required: true
+
+  - type: textarea
+    id: procedure
+    attributes:
+      label: Exact Detection Procedure
+      description: Describe the exact steps, formulas, generators, or rules the institution uses (so it can be distilled into a minimal reusable Skill).
+      placeholder: |
+        - Required inputs:
+        - Exact steps / algorithms / generators tested:
+        - Output / what gets flagged:
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_scope
+    attributes:
+      label: Reproduction Scope & Limitations
+      description: Is official open-source code available, or would this be a clean-room implementation from a public paper/blog? What cannot be reproduced?
+    validations:
+      required: true
+
+  - type: textarea
+    id: benign_explanations
+    attributes:
+      label: Common Benign Explanations (False-Positive Boundaries)
+      description: List legitimate reasons this check could trigger even when no misconduct occurred.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Neutrality & Privacy Check
+      options:
+        - label: I checked METHODS.md to see whether this belongs inside an existing institutional Skill pack.
+          required: true
+        - label: This submission contains only public sources or synthetic examples (no unpublished manuscripts or private data).
+          required: true

@@ -24,17 +24,17 @@
 
 每个人都要为自己的研究负责。**我们可以用同行核查论文的方法，检查自己写过的每一篇论文。**
 
-Reviewer-Zero 汇集了真实学术争议中使用过的[论文核查方法](METHODS.md)，供大家自由使用，也欢迎社区共同完善。
+Reviewer-Zero 按**知名机构与公认公开工具**（如 ETH Zurich SRI Lab、Data Colada、`scrutiny` / GRIM、statcheck、Elisabeth Bik / ORI、BMJ INSPECT-SR、PPS / Crossref）提炼真实学术核查流程，整理为极简、可独立复用的英文[论文核查方法与 Skill 套装](METHODS.md)，供大家自由使用，也欢迎社区共同完善。
 
-无论你正在写初稿、准备投稿，还是想复查已发表的论文，都可以对照[自查清单](CHECKLIST.md)逐项核对数据、图表和结论。发现疑点时，先查阅原始记录，再根据核实结果修订文稿，或对已发表的论文作出澄清或更正。
+无论你正在写初稿、准备投稿，还是想复查已发表的论文，都可以用统一离线扫描器或对照[自查清单](CHECKLIST.md)逐项核对数据、图表和结论，提前看清同行会如何检测你的论文。发现疑点时，先查阅原始记录，再根据核实结果修订文稿，或对已发表的论文作出澄清或更正。
 
 **Every first author should be Reviewer #0.**
 
 ## 参与和许可
 
-Reviewer-Zero 目前处于初版阶段，我们正逐步建立一套人人都能复用的论文核查体系，也在探索如何将社区分享的案例融入其中。
+Reviewer-Zero 目前处于初版阶段，我们正逐步将各权威机构公开的论文核查流程沉淀为人人可复用的 Skill，也在探索如何将社区验证过的案例融入其中。
 
-欢迎通过 [Issue](https://github.com/PeerPatch/Reviewer-Zero/issues/new) 或 Pull Request 分享可复用的论文核查方法，以及你发现的学术风险案例。提交格式见[贡献指南](CONTRIBUTING.md)。
+欢迎通过 [提交机构方法](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml)、[提交公开案例](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml) 或 Pull Request 参与贡献。详细流程、还原边界与中立性规范见英文[贡献指南](CONTRIBUTING.md)。
 
 本页原创整理按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，署名 Reviewer-Zero contributors。项目代码采用 [MIT](LICENSE) 许可。所引材料的权利归原作者。
 

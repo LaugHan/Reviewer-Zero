@@ -1,4 +1,4 @@
 interface:
-  display_name: "投稿前论文自查"
-  short_description: "根据论文、图表和实验记录选择核查方法，定位差异并说明如何复核"
-  default_prompt: "请用 $paper-self-check 核对这篇论文与附表，给出具体位置、复算依据和还缺的材料。"
+  display_name: "Reviewer-Zero Paper Self-Check"
+  short_description: "Run institutional forensic checks (ETH SRI, Data Colada, GRIM, statcheck, Bik/ORI, INSPECT-SR, PPS/Crossref) on your own manuscript"
+  default_prompt: "Use $paper-self-check to scan this manuscript directory, report which institutional checks ran or were skipped, and list any flagged items with benign explanations and next verification steps."
