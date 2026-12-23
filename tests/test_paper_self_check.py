@@ -345,6 +345,19 @@ class InstitutionalChecks(unittest.TestCase):
         skills_seen = {row["skill"] for row in res["coverage"]}
         self.assertTrue({"eth-sri", "data-colada", "statcheck", "pps-crossref", "scrutiny-grim", "inspect-sr", "bik-ori"}.issubset(skills_seen))
 
+        # Verify Markdown report strictly adheres to REPORT_TEMPLATE.md sections
+        md_out = run_script(scan_script, paper_dir, cwd=self.folder)
+        for heading in (
+            "## 1. Audit Metadata",
+            "## 2. Executive Summary",
+            "## 3. Institutional Method Coverage",
+            "## 4. Flagged Observations for Verification",
+            "### [F-01]",
+            "## 5. Agent & Manual Verification Notes",
+            "## 6. Reproducibility & Privacy Statement",
+        ):
+            self.assertIn(heading, md_out)
+
         # Backward-compatible convenience CLI wrapper
         wrapper = SKILLS / "paper-self-check" / "scripts" / "check.py"
         out = run_script(wrapper, "--json", "offset", MASTER_EXAMPLE, "A", "B", cwd=self.folder)
@@ -375,6 +388,7 @@ class Catalogue(unittest.TestCase):
         for rel in (
             "AGENTS.md",
             "CLAUDE.md",
+            "REPORT_TEMPLATE.md",
             ".github/ISSUE_TEMPLATE/submit-method.yml",
             ".github/ISSUE_TEMPLATE/submit-case.yml",
             ".github/PULL_REQUEST_TEMPLATE.md",
@@ -385,6 +399,19 @@ class Catalogue(unittest.TestCase):
             if rel != "CLAUDE.md":
                 self.assertGreater(len(p.read_text(encoding="utf-8")), 100)
         self.assertIn("@AGENTS.md", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))
+        agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for token in ("Mode A", "Mode B", "REPORT_TEMPLATE.md", "scripts/scan.py"):
+            self.assertIn(token, agents_text)
+        tpl_text = (ROOT / "REPORT_TEMPLATE.md").read_text(encoding="utf-8")
+        for heading in (
+            "## 1. Audit Metadata",
+            "## 2. Executive Summary",
+            "## 3. Institutional Method Coverage",
+            "## 4. Flagged Observations for Verification",
+            "## 5. Agent & Manual Verification Notes",
+            "## 6. Reproducibility & Privacy Statement",
+        ):
+            self.assertIn(heading, tpl_text)
 
 
 if __name__ == "__main__":

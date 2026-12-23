@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
@@ -83,11 +84,12 @@ def scan_target(target: Path, online: bool = False) -> dict:
     coverage: list[dict] = []
     details: list[dict] = []
 
-    def record(institution: str, skill: str, check: str, status: str, flagged: int, note: str, payload: dict | None = None):
+    def record(institution: str, skill: str, check: str, status: str, flagged: int, note: str, payload: dict | None = None, mode: str = "Auto Script"):
         coverage.append({
             "institution": institution,
             "skill": skill,
             "check": check,
+            "mode": mode,
             "status": status,
             "flagged": flagged,
             "note": note,
@@ -226,22 +228,26 @@ def scan_target(target: Path, online: bool = False) -> dict:
                 if res.get("flagged", 0) > 0:
                     details.append(res)
         record("Crossref / Retraction Watch", "pps-crossref", "doi-check",
-               "flagged" if doi_flags else "checked", doi_flags, f"queried public DOIs from {len(doi_sources)} file(s)")
+               "flagged" if doi_flags else "checked", doi_flags, f"queried public DOIs from {len(doi_sources)} file(s)",
+               mode="Opt-In Online")
     else:
         reason = "offline by default (pass --online to query Crossref with public DOIs)" if doi_sources else "no .bib/doc files found"
-        record("Crossref / Retraction Watch", "pps-crossref", "doi-check", "skipped", 0, reason)
+        record("Crossref / Retraction Watch", "pps-crossref", "doi-check", "skipped", 0, reason, mode="Opt-In Online")
 
     # 6. Explicit coverage notes for semantic/parameterized institutional skills
     record("scrutiny (GRIM / GRIMMER / DEBIT)", "scrutiny-grim", "grim / grimmer / debit", "manual_args", 0,
-           "run directly with reported (n, mean, sd) values or n/mean CSV columns")
+           "run directly with reported (n, mean, sd) values or n/mean CSV columns", mode="Manual Args")
     record("BMJ / Cochrane INSPECT-SR", "inspect-sr", "flow / constraints / governance", "manual_args", 0,
-           "run flow-check / constraint-check / runs-test with study protocol rules")
+           "run flow-check / constraint-check / runs-test with study protocol rules", mode="Manual Args")
 
     return {
         "target": target.name,
+        "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "online": online,
         "inventory": {k: len(v) for k, v in inv.items()},
         "coverage": coverage,
+        "checks_run": sum(1 for c in coverage if c["status"] in ("checked", "flagged")),
+        "checks_skipped": sum(1 for c in coverage if c["status"] in ("skipped", "manual_args")),
         "total_flagged": sum(c["flagged"] for c in coverage),
         "details": details,
     }
@@ -249,43 +255,91 @@ def scan_target(target: Path, online: bool = False) -> dict:
 
 def format_markdown(report: dict) -> str:
     inv = report["inventory"]
+    missing = []
+    if inv["pdf"] == 0 and inv["text"] == 0:
+        missing.append("manuscript text/PDF")
+    if inv["csv"] == 0 and inv["xlsx"] == 0:
+        missing.append("source data tables (CSV/XLSX)")
+    if inv["images"] < 2:
+        missing.append("multi-panel figure images")
+    missing_str = ", ".join(missing) if missing else "None noted (verify raw logs & uncropped originals manually)"
+
     lines = [
-        f"# Reviewer-Zero Pre-Check Report · `{report['target']}`",
+        f"# Reviewer-Zero Audit Report · `{report['target']}`",
         "",
-        f"- **Mode**: {'online (Crossref DOIs enabled)' if report['online'] else 'offline (local read-only)'}",
-        f"- **Files discovered**: PDF={inv['pdf']}, Text/LaTeX={inv['text']}, BibTeX={inv['bib']}, "
-        f"CSV={inv['csv']}, XLSX={inv['xlsx']}, Images={inv['images']}",
-        f"- **Total flagged observations**: {report['total_flagged']}",
+        "## 1. Audit Metadata",
         "",
-        "## Institutional Method Coverage",
+        "| Field | Value |",
+        "|---|---|",
+        f"| **Target** | `{report['target']}` |",
+        "| **Audit Purpose** | `Automated Pre-Check` |",
+        f"| **Date (UTC)** | `{report['date_utc']}` |",
+        f"| **Execution Mode** | `{'Online (Crossref public DOIs only)' if report['online'] else 'Offline (local read-only)'}` |",
+        f"| **Files Inventoried** | `PDF={inv['pdf']}, Text/LaTeX={inv['text']}, BibTeX={inv['bib']}, CSV={inv['csv']}, XLSX={inv['xlsx']}, Images={inv['images']}` |",
+        f"| **Missing Raw Materials** | `{missing_str}` |",
         "",
-        "| Institution | Skill Pack | Check | Status | Flags | Notes |",
-        "|---|---|---|---|---:|---|",
+        "## 2. Executive Summary",
+        "",
+        f"- **Automated institutional checks run**: `{report['checks_run']}`",
+        f"- **Items flagged for verification**: `{report['total_flagged']}`",
+        f"- **Checks skipped (missing input / manual parameters)**: `{report['checks_skipped']}`",
+        "",
+        "> **Neutrality Notice**: Automated flags identify observable numerical, structural, or visual discrepancies only. "
+        "They do **not** prove error, fabrication, or author intent; every flagged item must be verified against raw records and benign explanations below.",
+        "",
+        "## 3. Institutional Method Coverage",
+        "",
+        "| Institution | Skill Pack | Check | Mode | Status | Flags | Notes |",
+        "|---|---|---|---|---|---:|---|",
     ]
     for c in report["coverage"]:
         lines.append(
-            f"| {c['institution']} | `{c['skill']}` | `{c['check']}` | {c['status']} | {c['flagged']} | {c['note']} |"
+            f"| {c['institution']} | `{c['skill']}` | `{c['check']}` | {c['mode']} | `{c['status']}` | {c['flagged']} | {c['note']} |"
         )
+
+    lines.extend(["", "## 4. Flagged Observations for Verification", ""])
     if report["details"]:
-        lines.extend(["", "## Flagged Observations for Author Review", ""])
+        idx = 0
         for d in report["details"]:
             ctx = d.get("file", "images")
             if d.get("left") and d.get("right"):
-                ctx = f"{ctx}: {d['left']} - {d['right']}"
-            lines.append(f"### {d['institution']} · `{d['check']}` ({ctx})")
+                ctx = f"{ctx} ({d['left']} - {d['right']})"
+            benign = " ".join(d.get("benign_explanations", [])) or "See institutional sources.md for false-positive boundaries."
+            next_step = d.get("next_step", "Verify against original raw records.")
             for f in d.get("findings", []):
-                lines.append(f"- **Observation**: `{json.dumps(f, ensure_ascii=False)}`")
-            if d.get("benign_explanations"):
-                lines.append(f"- **Benign explanations**: {' '.join(d['benign_explanations'])}")
-            if d.get("next_step"):
-                lines.append(f"- **Next step**: {d['next_step']}")
-            lines.append("")
+                idx += 1
+                lines.extend([
+                    f"### [F-{idx:02d}] {d['institution']} · `{d['check']}`",
+                    "",
+                    f"- **Location**: `{ctx}`",
+                    f"- **Observation & Recomputed Evidence**: `{json.dumps(f, ensure_ascii=False)}`",
+                    f"- **Common Benign Explanations**: {benign}",
+                    f"- **Recommended Verification / Fix**: {next_step}",
+                    "",
+                ])
     else:
         lines.extend([
+            "No automated discrepancies were flagged by the checks that ran; review skipped and manual items in Section 3 before concluding coverage is complete.",
             "",
-            "No automated discrepancies were flagged by the checks that ran. "
-            "Review any `skipped` or `manual_args` rows above before concluding coverage is complete.",
         ])
+
+    lines.extend([
+        "## 5. Agent & Manual Verification Notes",
+        "",
+        "| Check Area | Linked Skill | Status | Notes |",
+        "|---|---|---|---|",
+        "| Abstract claims vs. figures/tables | `pps-crossref` / `eth-sri` | `Not Assessed` | Run via coding agent following `AGENTS.md` |",
+        "| Train/test isolation & baseline fairness | `inspect-sr` / `eth-sri` | `Not Assessed` | Run via coding agent following `AGENTS.md` |",
+        "| Scale bars, color scales & shared controls | `bik-ori` | `Not Assessed` | Inspect raw acquisitions and figure captions |",
+        "",
+        "## 6. Reproducibility & Privacy Statement",
+        "",
+        "- **Commands executed**:",
+        "  ```bash",
+        f"  python3 skills/paper-self-check/scripts/scan.py {report['target']}{' --online' if report['online'] else ''}",
+        "  ```",
+        "- **Data handling**: Read-only local execution; original manuscript files were not modified. No unpublished prose or raw data was transmitted externally.",
+    ])
     return "\n".join(lines)
 
 

@@ -46,7 +46,7 @@ All scripts are **read-only**, **offline by default**, and require **Python 3.9+
 python3 skills/paper-self-check/scripts/scan.py path/to/your_paper_dir
 ```
 
-The scanner inventories your files, runs every applicable offline institutional checker, and prints an **Institutional Method Coverage** table showing which checks ran, which flagged items, and which were skipped due to missing raw materials.
+The scanner inventories your files, runs every applicable offline institutional checker, and prints a standardized report following [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md) (metadata, executive summary, institutional coverage matrix, `[F-xx]` flagged observations with benign explanations, and reproducibility statement).
 
 ### 2. Run Individual Institutional Skills Directly
 

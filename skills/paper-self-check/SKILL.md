@@ -30,6 +30,7 @@ Each pack under `skills/<institution>/` reproduces that institution's published 
    Pass `--json` for structured output. Network calls are disabled by default; pass `--online` only if you want to query Crossref with extracted public DOIs (unpublished manuscript prose is never transmitted).
 2. **Run targeted institutional skills for discipline-specific checks** that require semantic inputs (such as `(n, mean, sd)` columns for `scrutiny-grim`, baseline source tables for `eth-sri`, or eligibility rules for `inspect-sr`).
 3. **Perform agent-assisted semantic verification** on flagged items and non-automatable checks (e.g., matching abstract claims against figures, checking train/test leakage in code, confirming shared controls in captions).
+4. **Emit the standardized report**: Format your final output strictly according to [REPORT_TEMPLATE.md](../../REPORT_TEMPLATE.md) so every audit has the exact same 6-section layout (Metadata, Executive Summary, Institutional Method Coverage, `[F-xx]` Flagged Observations, Agent/Manual Notes, and Reproducibility Statement).
 
 ## Neutrality & Privacy Rules
 
