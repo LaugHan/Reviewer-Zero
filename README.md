@@ -24,7 +24,7 @@ This wave of scrutiny has brought more attention to research integrity and publi
 
 Yet for researchers, this moment is also an opportunity to re-examine our own work.
 
-Everyone is accountable for their own research. **We can use the same forensic methods peers rely on to check every paper we write.**
+Everyone is accountable for their own research. **Before others check your paper, you must check it yourself.**
 
 Reviewer-Zero gathers publicly documented forensic checks from established institutions and widely used tools—including ETH Zurich's SRI Lab, Data Colada, `scrutiny` / GRIM, statcheck, Elisabeth Bik / ORI, BMJ INSPECT-SR, and PPS / Crossref—and distills them into reusable paper-verification workflows packaged as standalone [Skill packs and offline scripts](METHODS.md), free for anyone to use and open for the community to improve together.
 
