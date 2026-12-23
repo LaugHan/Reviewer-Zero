@@ -373,6 +373,8 @@ class Catalogue(unittest.TestCase):
 
     def test_github_contribution_templates_exist(self):
         for rel in (
+            "AGENTS.md",
+            "CLAUDE.md",
             ".github/ISSUE_TEMPLATE/submit-method.yml",
             ".github/ISSUE_TEMPLATE/submit-case.yml",
             ".github/PULL_REQUEST_TEMPLATE.md",
@@ -380,8 +382,9 @@ class Catalogue(unittest.TestCase):
         ):
             p = ROOT / rel
             self.assertTrue(p.is_file(), f"Missing {rel}")
-            text = p.read_text(encoding="utf-8")
-            self.assertTrue(len(text) > 100)
+            if rel != "CLAUDE.md":
+                self.assertGreater(len(p.read_text(encoding="utf-8")), 100)
+        self.assertIn("@AGENTS.md", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
