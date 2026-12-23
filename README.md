@@ -28,15 +28,32 @@ Everyone is accountable for their own research. **Before others check your paper
 
 Reviewer-Zero gathers publicly documented forensic checks from established institutions and widely used tools—including ETH Zurich's SRI Lab, Data Colada, `scrutiny` / GRIM, statcheck, Elisabeth Bik / ORI, BMJ INSPECT-SR, and PPS / Crossref—and distills them into reusable paper-verification workflows packaged as standalone [Skill packs and offline scripts](METHODS.md), free for anyone to use and open for the community to improve together.
 
-Whether you are writing a first draft, preparing a submission, or revisiting a published paper, you can run the unified offline scanner or walk through the [self-check checklist (中文)](CHECKLIST.md) to verify your data, figures, and conclusions—and see in advance how peers would inspect your work. When a discrepancy surfaces, check your original records first, then revise the manuscript or issue a clarification or correction for published work.
+This project supports two primary use cases:
+
+1. **Checking your own papers (drafts, submissions, or published work)**: Get scoped, objective findings along with verification and fix suggestions, check them against your original records, and revise manuscripts—or issue clarifications and corrections—to improve paper quality.
+2. **Reviewing others' published papers**: Run the same publicly documented checks to flag potential discrepancies that warrant further human verification, supporting objective, reproducible academic review.
+
+Whether used for self-checks or peer verification, automated screening has clear limits; our goal is to build a practical tool that benefits the research community, supporting both research integrity and higher paper quality.
 
 **Every first author should be Reviewer #0.**
 
 ## Contributing & License
 
-Reviewer-Zero is in its early release. We are gradually turning publicly documented forensic workflows from established groups into reusable Skills for everyone, while exploring how to incorporate community-verified cases.
+Reviewer-Zero is in its early release, and community contributions are welcome.
 
-Contributions are welcome via [Submit an Institutional Method](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml), [Submit a Public Case](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml), or Pull Requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for workflow guidelines, reproduction boundaries, and neutrality standards.
+### Ways to Contribute
+
+1. **Add detection methods**: Package a publicly documented workflow from an established group or tool as a standalone Skill (`skills/<institution>/`) with primary sources and reproduction boundaries → [Submit an Institutional Method](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml) or open a PR.
+2. **Improve existing methods**: Add sub-checks, refine false-positive boundaries, contribute synthetic unit tests, or improve documentation and the [self-check checklist (中文)](CHECKLIST.md) → open a PR directly.
+3. **Share self-check results**: Share verified public cases (with exact paper versions and author responses) or turn unpublished issues you caught during self-checks into **anonymized synthetic fixtures** → [Submit a Public Case](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml).
+
+### Guidelines
+
+- **Objective and neutral**: Report only reproducible observations, locations, and common benign explanations—never infer intent or make accusations.
+- **Read-only and offline by default**: Scripts must never modify source files or upload unpublished text/data (any online metadata lookup requires an explicit `--online` flag).
+- **No private data & passing tests**: Never include unpublished manuscript text or PII; run `python3 -m unittest discover -s tests` before opening a PR.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow and [AGENTS.md](AGENTS.md) for AI coding agent conventions.
 
 Original compilation on this page is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to Reviewer-Zero contributors. Project code is licensed under the [MIT License](LICENSE). Rights to all cited materials belong to their respective authors.
 

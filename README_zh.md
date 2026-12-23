@@ -28,15 +28,34 @@
 
 Reviewer-Zero 收集了苏黎世联邦理工（ETH Zurich）SRI 实验室等知名机构与常用检测工具（Data Colada、`scrutiny` / GRIM、statcheck、Elisabeth Bik / ORI、BMJ INSPECT-SR、PPS / Crossref）的公开核查方法，提炼出可复用的论文核查流程，封装在 [Skill 套装与离线脚本](METHODS.md) 中，供大家自由使用，也欢迎社区共同完善。
 
-无论你正在写初稿、准备投稿，还是想复查已发表的论文，都可以用统一离线扫描器或对照[自查清单](CHECKLIST.md)逐项核对数据、图表和结论，提前看清同行会如何检测你的论文。发现疑点时，先查阅原始记录，再根据核实结果修订文稿，或对已发表的论文作出澄清或更正。
+本项目主要面向两类使用场景：
+
+1. **检查自己的论文（初稿、待投稿或已发表）**：获取有限范围内的客观检测结果与排查修复建议，对照原始记录及时修订文稿，或对已发表论文作出澄清与更正，提升论文质量。
+2. **复核他人已发表的论文**：基于同样的公开方法运行检测，标注可能需要进一步人工核实的疑点线索，为客观、可复现的学术复核提供参考。
+
+无论用于自查还是复核，自动化检测的范围都是有限的；我们希望让它成为一个利好学术共同体的实用工具，兼顾学术诚信与论文质量的提升。
 
 **Every first author should be Reviewer #0.**
 
-## 参与和许可
+<a name="参与和许可"></a>
 
-Reviewer-Zero 目前处于初版阶段，我们正逐步将各权威机构公开的论文核查流程沉淀为人人可复用的 Skill，也在探索如何将社区验证过的案例融入其中。
+## 参与共建与许可
 
-欢迎通过 [提交机构方法](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml)、[提交公开案例](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml) 或 Pull Request 参与贡献。详细流程、还原边界与中立性规范见英文[贡献指南](CONTRIBUTING.md)。
+Reviewer-Zero 目前处于初版阶段，欢迎社区参与共建。
+
+### 参与方式
+
+1. **补充检测方法**：将权威研究团队或公认工具公开的核查流程整理为独立 Skill（`skills/<institution>/`），附公开出处与复现边界说明 → [提交机构方法](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml) 或 PR。
+2. **完善已有的方法**：为已有 Skill 补充子检测项、修正误报边界、添加合成数据测试，或完善中英文说明与[自查清单](CHECKLIST.md) → 直接提交 PR。
+3. **分享自查结果**：分享附有公开论文版本与作者回应的核查案例，或将自查中发现的未发表问题脱敏抽象为**匿名合成测试样例** → [提交公开案例](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml)。
+
+### 基本规范
+
+- **客观中立**：只报告可复现的观测值、定位与常见无害解释，不作动机推断或定性指控。
+- **只读且默认离线**：脚本不修改源文件，不上传未发表文稿或原始数据（联网元数据查询须显式开启 `--online`）。
+- **无隐私数据与测试通过**：不提交未发表稿件原文或可识别信息；提交 PR 前运行 `python3 -m unittest discover -s tests` 确认全部通过。
+
+详细贡献流程见英文[贡献指南](CONTRIBUTING.md)（AI Agent 协作规范见 [AGENTS.md](AGENTS.md)）。
 
 本页原创整理按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，署名 Reviewer-Zero contributors。项目代码采用 [MIT](LICENSE) 许可。所引材料的权利归原作者。
 
