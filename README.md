@@ -1,6 +1,6 @@
 ![Reviewer-Zero](assets/reviewer-zero.svg)
 
-## Reviewer-Zero：Stress-test your paper before they do.
+## Reviewer-Zero: Spot Potential Issues Before They Do.
 
 [![License: MIT](https://img.shields.io/github/license/PeerPatch/Reviewer-Zero)](LICENSE)
 
@@ -22,9 +22,11 @@
 
 然而，对于研究者而言，这波风潮实际上也提供了一个重新审视自身研究的机会。
 
-每个人都要为自己的研究负责。**在别人检查我们的论文之前，我们应该先当自己的审稿人。**
+每个人都要为自己的研究负责。**我们可以用同行核查论文的方法，检查自己写过的每一篇论文。**
 
-我们希望汇集真实学术争议案例中使用过的[论文核查方法](METHODS.md)，支持社区共同完善、自由使用，帮助研究者在投稿前[系统地检查自己的论文](CHECKLIST.md)，及时修正潜在错误，充分说明可能引起误解的研究细节。
+Reviewer-Zero 汇集了真实学术争议中使用过的[论文核查方法](METHODS.md)，供大家自由使用，也欢迎社区共同完善。
+
+无论你正在写初稿、准备投稿，还是想复查已发表的论文，都可以对照[自查清单](CHECKLIST.md)逐项核对数据、图表和结论。发现疑点时，先查阅原始记录，再根据核实结果修订文稿，或对已发表的论文作出澄清或更正。
 
 **Every first author should be Reviewer #0.**
 
