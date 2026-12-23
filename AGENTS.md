@@ -30,7 +30,7 @@ tests/test_paper_self_check.py   # Automated unit + catalogue + template integri
 1. **Strict neutrality**: Report only verifiable observations, recomputed values, exact locations, and benign explanations. **Never** assign a "fraud score", "misconduct probability", or speculate on author intent.
 2. **Read-only & offline by default**: Never modify original manuscript files or upload unpublished text/data to external APIs. Online metadata queries (`doi-check --online`) require explicit user opt-in and transmit only public DOI strings.
 3. **Zero PII or identifier leakage**: Never echo participant IDs, raw invalid cell text, unpublished drafts, or local personal paths in outputs, errors, or commits. Identify records by file/page/row/cell index only.
-4. **Language boundary**: Keep `README.md` (and `CHECKLIST.md`) in Chinese. Write all methods (`METHODS.md`), skills (`skills/`), scripts, report templates, contribution docs, tests, and `AGENTS.md` in **English**.
+4. **Language boundary**: Keep `README.md` in English as the default landing page, with `README_zh.md` and `CHECKLIST.md` in Chinese. Write all methods (`METHODS.md`), skills (`skills/`), scripts, report templates, contribution docs, tests, and `AGENTS.md` in **English**.
 
 ---
 

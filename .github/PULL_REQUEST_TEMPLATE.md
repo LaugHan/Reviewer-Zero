@@ -6,7 +6,7 @@
 
 ## Pre-Merge Checklist
 
-- [ ] Methods, skills, scripts, and tests are written in English (`README.md` remains Chinese).
+- [ ] Methods, skills, scripts, and tests are written in English (`README_zh.md` and `CHECKLIST.md` remain Chinese).
 - [ ] `sources.md` lists primary public URLs, exact **Reproduction Scope**, and **Benign Explanations**.
 - [ ] Scripts are read-only, offline by default (any network lookup requires `--online` and sends only public identifiers), and do not echo sensitive IDs.
 - [ ] Only synthetic fixtures or public references are included (no unpublished drafts or private data).

@@ -62,4 +62,4 @@ To keep Reviewer-Zero strictly objective, neutral, and non-targeted:
   ```
 - Confirm no private drafts, personal data, or local absolute paths appear in diffs.
 
-[Back to Methods Index](METHODS.md) · [Back to README (中文)](README.md)
+[Back to Methods Index](METHODS.md) · [Back to README](README.md) · [中文说明](README_zh.md)

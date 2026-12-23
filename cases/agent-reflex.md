@@ -1,4 +1,4 @@
-[← 返回自查案例](../README.md#自查案例)
+[← 返回自查案例](../README_zh.md#自查案例)
 
 # 随机种子设为 7，逐点重建 Agent-Reflex 的 24 条训练曲线
 
@@ -181,4 +181,4 @@ python3 cases/agent-reflex/verify.py agent-v1.pdf --figures plots --method SEED 
 
 </details>
 
-[← 返回自查案例](../README.md#自查案例)
+[← 返回自查案例](../README_zh.md#自查案例)

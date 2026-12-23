@@ -4,39 +4,41 @@
 
 [![License: MIT](https://img.shields.io/github/license/PeerPatch/Reviewer-Zero)](LICENSE)
 
-从自然科学到计算机科学，互联网上正掀起一股学术打假的风潮。<sup><a name="overview-sources" href="#references">[1–11]</a></sup>
+**English** | [中文](README_zh.md)
 
-<a name="自查案例"></a>
+From the natural sciences to computer science, a wave of online scrutiny over research integrity is gaining momentum.<sup><a name="overview-sources" href="#references">[1–11]</a></sup>
 
-- **[将 `np.random.default_rng` 的随机种子设为 7，逐点重建了一篇 ICLR 2027 投稿中的 24 条训练曲线][sri]**<sup><a name="cite-sri" href="#ref-sri">11</a></sup><br>苏黎世联邦理工学院 SRI 实验室用 `np.random.default_rng(7)` 初始化随机数生成器，将生成的噪声叠加到趋势函数上，重建了 [Agent-Reflex 初版图 4(b)](cases/agent-reflex.md)<sup><a name="cite-agent-figure" href="#ref-agent-figure">12</a></sup>。作者在[更正草稿][agent-draft]<sup><a name="cite-agent-draft" href="#ref-agent-draft">13</a></sup>中说明制图时误用了占位曲线。arXiv 预印本<sub>[![目前已撤回](assets/preprint-withdrawn.svg)][agent-withdrawal]</sub><sup><a name="cite-agent-withdrawal" href="#ref-agent-withdrawal">14</a></sup><sub>![（截至 12/22/2026）](assets/as-of-2026-12-22.svg)</sub>。
-- **[《Nature》正刊论文的两列数据连续 35 行相差 0.30 个百分点][hdac6-report]**<sup><a name="cite-hdac6-report" href="#ref-hdac6-report">15</a></sup><br>这项 DNA 损伤研究的[图 4c 源数据表（XLSX）][hdac6-data]<sup><a name="cite-hdac6-data" href="#ref-hdac6-data">16</a></sup>中，`D5:D39` 和 `E5:E39` 分别记录了 shHDAC6 组在 0 h 和 24 h 的 γH2AX 阳性细胞比例。按原表行序逐行相减，差值恒定。该论文发表于 2024 年，<sub>[![目前已撤稿](assets/retracted.svg)][hdac6-retraction]</sub><sup><a name="cite-hdac6-retraction" href="#ref-hdac6-retraction">17</a></sup><sub>![（截至 12/22/2026）](assets/as-of-2026-12-22.svg)</sub>。
-- **[《Nature Cell Biology》论文中，不同实验组的小鼠活体成像底图高度相似][rab22a-report]**<sup><a name="cite-rab22a-report" href="#ref-rab22a-report">18</a></sup><br>这项骨肉瘤转移研究的[图 3f 右上角与图 3i 左下角][rab22a-figure]<sup><a name="cite-rab22a-figure" href="#ref-rab22a-figure">19</a></sup>显示出相似的小鼠轮廓与前肢位置。两图的色标倍率分别为 10⁷ 和 10⁵，不能仅凭颜色比较信号强度。该论文发表于 2020 年，<sub>[![目前已撤稿](assets/retracted.svg)][rab22a-retraction]</sub><sup><a name="cite-rab22a-retraction" href="#ref-rab22a-retraction">20</a></sup><sub>![（截至 12/22/2026）](assets/as-of-2026-12-22.svg)</sub>。
+<a name="cases"></a>
 
-这波风潮让更多人关注学术诚信、参与学术监督，有助于让学术研究更加透明，也能帮助研究者及时发现并纠正此前未察觉的错误。
+- **[Setting `np.random.default_rng` to seed 7 reconstructed 24 training curves point-by-point in an ICLR 2027 submission][sri]**<sup><a name="cite-sri" href="#ref-sri">11</a></sup><br>Researchers at ETH Zurich's SRI Lab initialized a random number generator with `np.random.default_rng(7)` and added the generated noise to trend functions to reconstruct [Figure 4(b) of the initial Agent-Reflex preprint](cases/agent-reflex.md)<sup><a name="cite-agent-figure" href="#ref-agent-figure">12</a></sup>. In a [correction draft][agent-draft]<sup><a name="cite-agent-draft" href="#ref-agent-draft">13</a></sup>, the authors explained that placeholder curves had been used by mistake when plotting. arXiv preprint <sub>[![Withdrawn](assets/preprint-withdrawn-en.svg)][agent-withdrawal]</sub><sup><a name="cite-agent-withdrawal" href="#ref-agent-withdrawal">14</a></sup><sub>![(as of 12/22/2026)](assets/as-of-2026-12-22-en.svg)</sub>.
+- **[Two columns in a *Nature* paper differed by an identical 0.30 percentage points across 35 consecutive rows][hdac6-report]**<sup><a name="cite-hdac6-report" href="#ref-hdac6-report">15</a></sup><br>In the [Figure 4c source data spreadsheet (XLSX)][hdac6-data]<sup><a name="cite-hdac6-data" href="#ref-hdac6-data">16</a></sup> of this DNA damage study, `D5:D39` and `E5:E39` record the percentage of γH2AX-positive cells in the shHDAC6 group at 0 h and 24 h. Subtracting row by row in the original table order yields a constant difference. Published in 2024, <sub>[![Retracted](assets/retracted-en.svg)][hdac6-retraction]</sub><sup><a name="cite-hdac6-retraction" href="#ref-hdac6-retraction">17</a></sup><sub>![(as of 12/22/2026)](assets/as-of-2026-12-22-en.svg)</sub>.
+- **[In a *Nature Cell Biology* paper, bioluminescence mouse images from different experimental groups shared highly similar backgrounds][rab22a-report]**<sup><a name="cite-rab22a-report" href="#ref-rab22a-report">18</a></sup><br>In this osteosarcoma metastasis study, [the upper-right panel of Fig. 3f and the lower-left panel of Fig. 3i][rab22a-figure]<sup><a name="cite-rab22a-figure" href="#ref-rab22a-figure">19</a></sup> display similar mouse outlines and forelimb positions. Their color-scale multipliers are 10⁷ and 10⁵ respectively, so signal intensity cannot be compared by color alone. Published in 2020, <sub>[![Retracted](assets/retracted-en.svg)][rab22a-retraction]</sub><sup><a name="cite-rab22a-retraction" href="#ref-rab22a-retraction">20</a></sup><sub>![(as of 12/22/2026)](assets/as-of-2026-12-22-en.svg)</sub>.
 
-**与此同时，[论文中的数据异常可能源于蓄意造假，也可能源于无意疏漏][carlisle]<sup><a name="cite-carlisle" href="#ref-carlisle">21</a></sup>，而[实验结果的差异还可能源于研究本身的不确定性][replicability]<sup><a name="cite-replicability" href="#ref-replicability">22</a></sup>。学术不端指控事关他人声誉，核查者也应对自己的结论负责，避免将疑点当作定论，避免将情绪放大成一场舆论审判。**
+This wave of scrutiny has brought more attention to research integrity and public oversight—making science more transparent and helping researchers catch and correct previously unnoticed mistakes.
 
-> 尽管[澄清有助于恢复人们对研究者的信任][credibility]<sup><a name="cite-credibility" href="#ref-credibility">23</a></sup>，但在社交媒体上，[看到最初质疑的人，未必也能看到后来的澄清][audience]<sup><a name="cite-audience" href="#ref-audience">24</a></sup>。
+**At the same time, [data anomalies in papers can stem from deliberate fabrication or honest error][carlisle]<sup><a name="cite-carlisle" href="#ref-carlisle">21</a></sup>, and [differences in experimental outcomes can also arise from inherent scientific uncertainty][replicability]<sup><a name="cite-replicability" href="#ref-replicability">22</a></sup>. Because misconduct allegations affect real reputations, reviewers and sleuths also bear responsibility for their conclusions: do not mistake a red flag for a verdict, and do not let emotion escalate into a trial by social media.**
+
+> Although [exonerations help restore trust in a researcher][credibility]<sup><a name="cite-credibility" href="#ref-credibility">23</a></sup>, on social media, [the audience that sees the initial accusation is not always the audience that sees the later clarification][audience]<sup><a name="cite-audience" href="#ref-audience">24</a></sup>.
 >
-> [美国科研诚信办公室（ORI）委托的一项调查][ori]<sup><a name="cite-ori" href="#ref-ori">25</a></sup>显示，尽管学术不端指控最终均未获证实，52 名相关受访者中，仍有 20 人表示，自己在调查期间和结案后都受到了负面影响。
+> [A survey commissioned by the U.S. Office of Research Integrity (ORI)][ori]<sup><a name="cite-ori" href="#ref-ori">25</a></sup> found that even when misconduct allegations were not substantiated, 20 of 52 respondents reported experiencing negative consequences both during and after the inquiry.
 
-然而，对于研究者而言，这波风潮实际上也提供了一个重新审视自身研究的机会。
+Yet for researchers, this moment is also an opportunity to re-examine our own work.
 
-每个人都要为自己的研究负责。**我们可以用同行核查论文的方法，检查自己写过的每一篇论文。**
+Everyone is accountable for their own research. **We can use the same forensic methods peers rely on to check every paper we write.**
 
-Reviewer-Zero 按**知名机构与公认公开工具**（如 ETH Zurich SRI Lab、Data Colada、`scrutiny` / GRIM、statcheck、Elisabeth Bik / ORI、BMJ INSPECT-SR、PPS / Crossref）提炼真实学术核查流程，整理为极简、可独立复用的英文[论文核查方法与 Skill 套装](METHODS.md)，供大家自由使用，也欢迎社区共同完善。
+Reviewer-Zero gathers publicly documented forensic checks from established institutions and widely used tools—including ETH Zurich's SRI Lab, Data Colada, `scrutiny` / GRIM, statcheck, Elisabeth Bik / ORI, BMJ INSPECT-SR, and PPS / Crossref—and distills them into reusable paper-verification workflows packaged as standalone [Skill packs and offline scripts](METHODS.md), free for anyone to use and open for the community to improve together.
 
-无论你正在写初稿、准备投稿，还是想复查已发表的论文，都可以用统一离线扫描器或对照[自查清单](CHECKLIST.md)逐项核对数据、图表和结论，提前看清同行会如何检测你的论文。发现疑点时，先查阅原始记录，再根据核实结果修订文稿，或对已发表的论文作出澄清或更正。
+Whether you are writing a first draft, preparing a submission, or revisiting a published paper, you can run the unified offline scanner or walk through the [self-check checklist (中文)](CHECKLIST.md) to verify your data, figures, and conclusions—and see in advance how peers would inspect your work. When a discrepancy surfaces, check your original records first, then revise the manuscript or issue a clarification or correction for published work.
 
 **Every first author should be Reviewer #0.**
 
-## 参与和许可
+## Contributing & License
 
-Reviewer-Zero 目前处于初版阶段，我们正逐步将各权威机构公开的论文核查流程沉淀为人人可复用的 Skill，也在探索如何将社区验证过的案例融入其中。
+Reviewer-Zero is in its early release. We are gradually turning publicly documented forensic workflows from established groups into reusable Skills for everyone, while exploring how to incorporate community-verified cases.
 
-欢迎通过 [提交机构方法](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml)、[提交公开案例](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml) 或 Pull Request 参与贡献。详细流程、还原边界与中立性规范见英文[贡献指南](CONTRIBUTING.md)。
+Contributions are welcome via [Submit an Institutional Method](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-method.yml), [Submit a Public Case](https://github.com/PeerPatch/Reviewer-Zero/issues/new?template=submit-case.yml), or Pull Requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for workflow guidelines, reproduction boundaries, and neutrality standards.
 
-本页原创整理按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，署名 Reviewer-Zero contributors。项目代码采用 [MIT](LICENSE) 许可。所引材料的权利归原作者。
+Original compilation on this page is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to Reviewer-Zero contributors. Project code is licensed under the [MIT License](LICENSE). Rights to all cited materials belong to their respective authors.
 
 ## References
 

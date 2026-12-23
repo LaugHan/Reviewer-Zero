@@ -88,4 +88,4 @@ Copy `skills/paper-self-check/` together with any needed `skills/<institution>/`
 - **No fraud scores or intent claims**: Tools report observable mathematical, structural, or visual discrepancies alongside common benign explanations.
 - **Privacy by default**: No script transmits unpublished text or raw data; `--online` queries send only extracted public DOI strings to Crossref.
 
-[Back to README (中文)](README.md) · [How to Contribute](CONTRIBUTING.md)
+[Back to README](README.md) · [中文说明](README_zh.md) · [How to Contribute](CONTRIBUTING.md)
